@@ -11,6 +11,8 @@ var touch_jump := false
 var touch_interact := false
 var portal_hint: Label
 var mission_label: Label
+var camera_pivot: Node3D
+var camera_sensitivity := 0.006
 
 func _ready() -> void:
     _create_character()
@@ -39,14 +41,25 @@ func _create_character() -> void:
     add_child(collision)
 
 func _create_camera() -> void:
-    var camera_pivot := Node3D.new()
+    camera_pivot = Node3D.new()
+    camera_pivot.name = "CameraPivot"
     camera_pivot.position = Vector3(0, 1.5, 0)
+    camera_pivot.rotation_degrees.x = -18
     add_child(camera_pivot)
     var camera := Camera3D.new()
-    camera.position = Vector3(0, 4.2, 8.5)
-    camera.rotation_degrees = Vector3(-18, 0, 0)
+    camera.position = Vector3(0, 2.7, 8.5)
     camera.current = true
     camera_pivot.add_child(camera)
+
+func _input(event: InputEvent) -> void:
+    if event is InputEventScreenDrag:
+        var screen_size := get_viewport().get_visible_rect().size
+        if event.position.x > screen_size.x * 0.38 and event.position.y < screen_size.y * 0.88:
+            camera_pivot.rotate_y(-event.relative.x * camera_sensitivity)
+            camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - event.relative.y * camera_sensitivity, deg_to_rad(-65), deg_to_rad(25))
+    elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+        camera_pivot.rotate_y(-event.relative.x * camera_sensitivity)
+        camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - event.relative.y * camera_sensitivity, deg_to_rad(-65), deg_to_rad(25))
 
 func _create_touch_hud() -> void:
     var layer := CanvasLayer.new()
@@ -62,12 +75,12 @@ func _create_touch_hud() -> void:
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(0.45, 0.88, 1.0))
     hud.add_child(title)
-    _add_hold_button(hud, "◀", Vector2(34, 548), "left")
-    _add_hold_button(hud, "▶", Vector2(174, 548), "right")
-    _add_hold_button(hud, "▲", Vector2(104, 478), "forward")
-    _add_hold_button(hud, "▼", Vector2(104, 618), "back")
-    _add_hold_button(hud, "JUMP", Vector2(1080, 560), "jump", Vector2(150, 90))
-    _add_hold_button(hud, "ENTER", Vector2(1080, 455), "interact", Vector2(150, 76))
+    _add_hold_button(hud, "◀", Vector2(0.04, 0.79), "left")
+    _add_hold_button(hud, "▶", Vector2(0.22, 0.79), "right")
+    _add_hold_button(hud, "▲", Vector2(0.13, 0.68), "forward")
+    _add_hold_button(hud, "▼", Vector2(0.13, 0.90), "back")
+    _add_hold_button(hud, "JUMP", Vector2(0.81, 0.80), "jump", Vector2(92, 62))
+    _add_hold_button(hud, "ENTER", Vector2(0.81, 0.68), "interact", Vector2(92, 54))
     portal_hint = Label.new()
     portal_hint.text = "GATE DETECTED — PRESS E / ENTER"
     portal_hint.position = Vector2(28, 64)
@@ -82,11 +95,17 @@ func _create_touch_hud() -> void:
     mission_label.add_theme_color_override("font_color", Color(0.75, 1.0, 0.86))
     hud.add_child(mission_label)
 
-func _add_hold_button(parent: Control, caption: String, pos: Vector2, action: String, button_size: Vector2 = Vector2(66, 66)) -> void:
+func _add_hold_button(parent: Control, caption: String, pos: Vector2, action: String, button_size: Vector2 = Vector2(62, 62)) -> void:
     var button := Button.new()
     button.text = caption
-    button.position = pos
-    button.size = button_size
+    button.anchor_left = pos.x
+    button.anchor_top = pos.y
+    button.anchor_right = pos.x
+    button.anchor_bottom = pos.y
+    button.offset_left = 0
+    button.offset_top = 0
+    button.offset_right = button_size.x
+    button.offset_bottom = button_size.y
     button.add_theme_font_size_override("font_size", 22)
     button.modulate = Color(0.55, 0.9, 1.0, 0.82)
     button.focus_mode = Control.FOCUS_NONE
