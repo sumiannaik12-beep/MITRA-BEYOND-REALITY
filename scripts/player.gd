@@ -3,9 +3,18 @@ extends CharacterBody3D
 const SPEED := 8.0
 const JUMP_VELOCITY := 5.5
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
-var camera_pivot: Node3D
+var touch_left := false
+var touch_right := false
+var touch_forward := false
+var touch_back := false
+var touch_jump := false
 
 func _ready() -> void:
+    _create_character()
+    _create_camera()
+    _create_touch_hud()
+
+func _create_character() -> void:
     var capsule := CapsuleMesh.new()
     capsule.radius = 0.45
     capsule.height = 1.8
@@ -25,7 +34,9 @@ func _ready() -> void:
     collision.shape = shape
     collision.position.y = 0.9
     add_child(collision)
-    camera_pivot = Node3D.new()
+
+func _create_camera() -> void:
+    var camera_pivot := Node3D.new()
     camera_pivot.position = Vector3(0, 1.5, 0)
     add_child(camera_pivot)
     var camera := Camera3D.new()
@@ -34,19 +45,53 @@ func _ready() -> void:
     camera.current = true
     camera_pivot.add_child(camera)
 
+func _create_touch_hud() -> void:
+    var layer := CanvasLayer.new()
+    layer.name = "TouchControls"
+    add_child(layer)
+    var hud := Control.new()
+    hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    hud.mouse_filter = Control.MOUSE_FILTER_PASS
+    layer.add_child(hud)
+    _add_hold_button(hud, "◀", Vector2(34, 548), "left")
+    _add_hold_button(hud, "▶", Vector2(174, 548), "right")
+    _add_hold_button(hud, "▲", Vector2(104, 478), "forward")
+    _add_hold_button(hud, "▼", Vector2(104, 618), "back")
+    _add_hold_button(hud, "JUMP", Vector2(1080, 560), "jump", Vector2(150, 90))
+
+func _add_hold_button(parent: Control, caption: String, pos: Vector2, action: String, button_size: Vector2 = Vector2(66, 66)) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = pos
+    button.size = button_size
+    button.add_theme_font_size_override("font_size", 22)
+    button.modulate = Color(0.55, 0.9, 1.0, 0.82)
+    button.focus_mode = Control.FOCUS_NONE
+    parent.add_child(button)
+    button.button_down.connect(_set_touch_action.bind(action, true))
+    button.button_up.connect(_set_touch_action.bind(action, false))
+
+func _set_touch_action(action: String, pressed: bool) -> void:
+    match action:
+        "left": touch_left = pressed
+        "right": touch_right = pressed
+        "forward": touch_forward = pressed
+        "back": touch_back = pressed
+        "jump": touch_jump = pressed
+
 func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= gravity * delta
-    if Input.is_key_pressed(KEY_SPACE) and is_on_floor():
+    if (touch_jump or Input.is_key_pressed(KEY_SPACE)) and is_on_floor():
         velocity.y = JUMP_VELOCITY
     var input_dir := Vector2.ZERO
-    if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+    if touch_left or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
         input_dir.x -= 1.0
-    if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+    if touch_right or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
         input_dir.x += 1.0
-    if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+    if touch_forward or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
         input_dir.y -= 1.0
-    if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+    if touch_back or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
         input_dir.y += 1.0
     input_dir = input_dir.normalized()
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
