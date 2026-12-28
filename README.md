@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.4: procedural-world prototype with portal travel and a first signal-recovery objective.
+Milestone 0.5: procedural-world prototype with portal travel, a signal-recovery objective, responsive touch controls and swipe camera.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -13,7 +13,8 @@ Milestone 0.4: procedural-world prototype with portal travel and a first signal-
 
 ## Controls
 - Desktop: W/A/S/D or arrow keys to move; Space to jump.
-- Touchscreen: on-screen directional buttons, JUMP and ENTER near the gate.
+- Touchscreen: responsive on-screen directional buttons, JUMP and ENTER near the gate; drag on the right side of the screen to orbit the camera.
+- Desktop: hold the right mouse button and move the mouse to orbit the camera.
 
 ## Run
 1. Install Godot 4.3 or newer.
@@ -21,8 +22,7 @@ Milestone 0.4: procedural-world prototype with portal travel and a first signal-
 3. Press F6/F5 to run the prototype.
 
 ## Next milestones
-1. Add camera swipe controls and responsive touch layout.
-2. Add camera swipe controls, responsive touch layout and mission progression.
+1. Add mission progression, enemy AI and cinematic story sequences.
 3. Add terrain LOD, world landmarks, save/load and performance profiling.
 4. Configure Android APK and desktop exports after testing on target devices.
 
