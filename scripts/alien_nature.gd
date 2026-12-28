@@ -2,6 +2,7 @@ extends Node3D
 
 var player_ref: Node3D
 var floating_islands: Array[Node3D] = []
+var island_base_heights: Array[float] = []
 var crystal_trees: Array[Node3D] = []
 var elapsed := 0.0
 
@@ -33,7 +34,7 @@ func _process(delta: float) -> void:
     for i in range(floating_islands.size()):
         var island := floating_islands[i]
         if is_instance_valid(island):
-            island.position.y += sin(elapsed * 0.55 + float(i) * 2.1) * 0.0025
+            island.position.y = island_base_heights[i] + sin(elapsed * 0.55 + float(i) * 2.1) * 0.55
             island.rotation.y += delta * (0.035 + float(i) * 0.012)
     for i in range(crystal_trees.size()):
         var tree := crystal_trees[i]
@@ -132,6 +133,7 @@ func _spawn_floating_islands() -> void:
         add_child(island)
         _build_floating_island(island, i)
         floating_islands.append(island)
+        island_base_heights.append(island.position.y)
 
 func _build_floating_island(root: Node3D, index: int) -> void:
     var base := MeshInstance3D.new()
