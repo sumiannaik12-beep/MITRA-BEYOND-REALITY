@@ -69,6 +69,7 @@ func _build_site(root: Node3D, variant: int) -> void:
     var relic := MeshInstance3D.new()
     var relic_mesh := PrismMesh.new()
     relic_mesh.size = Vector3(1.5, 2.3, 1.5)
+    relic.name = "Relic"
     relic.mesh = relic_mesh
     relic.position.y = 5.2
     relic.rotation_degrees = Vector3(0, 45, 0)
@@ -85,7 +86,7 @@ func _build_site(root: Node3D, variant: int) -> void:
 func _announce(index: int) -> void:
     if is_instance_valid(player_ref):
         player_ref.set_mission_text(CLUES[index])
-    var relic := discoveries[index].get_node_or_null("MeshInstance3D2")
+    var relic := discoveries[index].get_node_or_null("Relic")
     if relic != null:
         relic.visible = false
 
