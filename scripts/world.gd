@@ -10,6 +10,7 @@ var chunks: Dictionary = {}
 var player: CharacterBody3D
 var chunk_root: Node3D
 var portal: Node3D
+var dimension_index := 0
 
 func _ready() -> void:
     noise.seed = 73129
@@ -54,6 +55,7 @@ func _make_lighting() -> void:
 func _make_first_portal() -> void:
     portal = Node3D.new()
     portal.name = "FirstDimensionalGate"
+    portal.add_to_group("dimensional_portal")
     portal.position = Vector3(0, 3.2, -15)
     add_child(portal)
     var ring_mesh := TorusMesh.new()
@@ -144,3 +146,18 @@ func _create_chunk(coord: Vector2i) -> Node3D:
     body.add_child(collision)
     root.add_child(body)
     return root
+
+
+func enter_dimension(player_ref: CharacterBody3D) -> void:
+    dimension_index += 1
+    noise.seed = 73129 + dimension_index * 9187
+    for key in chunks.keys():
+        chunks[key].queue_free()
+    chunks.clear()
+    player_ref.global_position = Vector3(0, 9, 160.0 * dimension_index)
+    if is_instance_valid(portal):
+        portal.queue_free()
+    portal = null
+    _make_first_portal()
+    portal.position = Vector3(0, 3.2, player_ref.global_position.z - 23.0)
+    _refresh_chunks()
