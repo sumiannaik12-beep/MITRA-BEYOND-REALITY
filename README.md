@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.8: a more lively procedural-world prototype with floating islands, slowly drifting sky platforms and rotating luminous sky anchors, plus cinematic story transmissions.
+Milestone 0.9: secret discovery sites now add ancient relics, mysterious observatories and lost star-map clues to each dimension.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -12,6 +12,8 @@ Milestone 0.8: a more lively procedural-world prototype with floating islands, s
 - Story transmissions react to beacon recovery and travel into a new dimension.
 - Floating islands drift gently above the terrain in every dimension.
 - Luminous sky anchors rotate as distant landmarks.
+- Three ancient discovery sites appear in every dimension; approach them to recover clues and reveal story fragments.
+- Discovery progress is tracked during the current dimension session.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
 
@@ -26,7 +28,7 @@ Milestone 0.8: a more lively procedural-world prototype with floating islands, s
 3. Press F6/F5 to run the prototype.
 
 ## Next milestones
-1. Add mission progression, cinematic intro/outro sequences and deeper world interactions.
+1. Add persistent discovery progress, branching missions and deeper world interactions.
 3. Add terrain LOD, world landmarks, save/load and performance profiling.
 4. Configure Android APK and desktop exports after testing on target devices.
 
