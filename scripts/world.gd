@@ -10,6 +10,7 @@ const WORLD_EVENTS_SCRIPT = preload("res://scripts/world_events.gd")
 const DISCOVERY_SCRIPT = preload("res://scripts/discoveries.gd")
 const CLIMATE_SCRIPT = preload("res://scripts/climate_director.gd")
 const WILDLIFE_SCRIPT = preload("res://scripts/alien_wildlife.gd")
+const FLORA_SCRIPT = preload("res://scripts/alien_flora.gd")
 
 var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
@@ -24,6 +25,7 @@ var world_events: Node3D
 var discoveries: Node3D
 var climate_director: Node3D
 var wildlife: Node3D
+var alien_flora: Node3D
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
 
@@ -52,6 +54,7 @@ func _ready() -> void:
     _spawn_discoveries()
     _spawn_climate()
     _spawn_wildlife()
+    _spawn_alien_flora()
     story_director.call_deferred("play_intro")
 
 func _process(delta: float) -> void:
@@ -197,6 +200,7 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _spawn_discoveries()
     _spawn_climate()
     _spawn_wildlife()
+    _spawn_alien_flora()
     if is_instance_valid(story_director):
         story_director.dimension_changed(dimension_index)
 
@@ -285,3 +289,13 @@ func _spawn_wildlife() -> void:
     wildlife.name = "AlienWildlifeEcosystem"
     add_child(wildlife)
     wildlife.setup(player)
+
+
+func _spawn_alien_flora() -> void:
+    if is_instance_valid(alien_flora):
+        alien_flora.queue_free()
+    alien_flora = Node3D.new()
+    alien_flora.set_script(FLORA_SCRIPT)
+    alien_flora.name = "BioluminescentAlienFlora"
+    add_child(alien_flora)
+    alien_flora.setup(player)
