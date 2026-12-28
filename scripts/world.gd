@@ -28,6 +28,7 @@ func _ready() -> void:
     add_child(player)
     player.position = Vector3(0, 8, 8)
     _refresh_chunks()
+    _make_signal_beacon()
 
 func _process(delta: float) -> void:
     _refresh_chunks()
@@ -164,6 +165,7 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _make_first_portal()
     portal.position = Vector3(0, 3.2, player_ref.global_position.z - 23.0)
     _refresh_chunks()
+    _make_signal_beacon()
 
 
 func _make_signal_beacon() -> void:
