@@ -50,7 +50,29 @@ jobs:
           fi
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          printf '\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/debug_keystore = "%s/.android/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$HOME" >> ~/.config/godot/editor_settings-4.3.tres
+          printf '\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\n' >> ~/.config/godot/editor_settings-4.3.tres
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path("export_presets.cfg")
+          s = p.read_text()
+          marker = "[preset.0.options]\n"
+          credentials = (
+              f'keystore/debug="{os.environ["HOME"]}/.android/debug.keystore"\n'
+              'keystore/debug_user="androiddebugkey"\n'
+              'keystore/debug_password="android"\n'
+              'keystore/release=""\n'
+              'keystore/release_user=""\n'
+              'keystore/release_password=""\n'
+          )
+          if marker not in s:
+              raise SystemExit("Android export preset options section not found")
+          s = s.replace(marker, marker + credentials, 1)
+          p.write_text(s)
+          print("Injected Godot 4.3 Android preset keystore options.")
+          PY
+          test -s "$HOME/.android/debug.keystore"
+          grep -A8 '^\[preset.0.options\]' export_presets.cfg
           echo "ANDROID_HOME=/usr/lib/android-sdk" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=/usr/lib/android-sdk" >> "$GITHUB_ENV"
           set +o pipefail
