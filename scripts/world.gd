@@ -4,6 +4,7 @@ const CHUNK_SIZE := 48.0
 const CHUNK_RES := 24
 const VIEW_RADIUS := 2
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const GUARDIAN_SCRIPT = preload("res://scripts/guardian_drone.gd")
 
 var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
@@ -12,6 +13,7 @@ var chunk_root: Node3D
 var portal: Node3D
 var dimension_index := 0
 var beacon: Node3D
+var guardian: Node3D
 
 func _ready() -> void:
     noise.seed = 73129
@@ -29,6 +31,7 @@ func _ready() -> void:
     player.position = Vector3(0, 8, 8)
     _refresh_chunks()
     _make_signal_beacon()
+    _spawn_guardian()
 
 func _process(delta: float) -> void:
     _refresh_chunks()
@@ -166,6 +169,17 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     portal.position = Vector3(0, 3.2, player_ref.global_position.z - 23.0)
     _refresh_chunks()
     _make_signal_beacon()
+    _spawn_guardian()
+
+
+func _spawn_guardian() -> void:
+    if is_instance_valid(guardian):
+        guardian.queue_free()
+    guardian = Node3D.new()
+    guardian.set_script(GUARDIAN_SCRIPT)
+    add_child(guardian)
+    guardian.global_position = player.global_position + Vector3(5, 3, 5)
+    guardian.set_target(player)
 
 
 func _make_signal_beacon() -> void:
