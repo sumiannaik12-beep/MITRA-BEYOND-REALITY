@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.15: ancient alien civilization landmarks, a lost temple and a sealed underground vault entrance deepen exploration.
+Milestone 0.16: the sealed vault now opens into a traversable underground alien chamber.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -21,7 +21,8 @@ Milestone 0.15: ancient alien civilization landmarks, a lost temple and a sealed
 - Crystal-tree groves add luminous prism crowns and softly swaying branches.
 - Three floating nature islands per dimension carry glowing crystals and alien vegetation; islands gently drift and rotate.
 - Ancient civilization sites appear in each dimension: a First Archive, a Lost Temple and a sealed underground vault hatch.
-- Approaching each ancient site reveals its story signal and brightens its central energy core; the vault is a visual discovery entrance, not yet a walkable cave.
+- Approaching each ancient site reveals its story signal and brightens its central energy core.
+- Press E / ENTER near the sealed vault to enter a separate underground chamber with crystal formations, a central energy heart and an exit ring; press E / ENTER near the ring to return to the surface.
 - Approach an undiscovered creature and press E / ENTER to establish a friendly lifeform link; each creature can be linked once per dimension.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
@@ -37,7 +38,7 @@ Milestone 0.15: ancient alien civilization landmarks, a lost temple and a sealed
 3. Press F6/F5 to run the prototype.
 
 ## Next milestones
-1. Turn the sealed vault into a traversable underground world and add persistent discovery progress.
+1. Add persistent discovery progress, save/load and deeper underground exploration.
 2. Add terrain LOD, save/load and performance profiling.
 3. Configure Android APK and desktop exports after testing on target devices.
 
