@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.14: crystal trees and floating nature islands expand the bioluminescent environment.
+Milestone 0.15: ancient alien civilization landmarks, a lost temple and a sealed underground vault entrance deepen exploration.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -20,6 +20,8 @@ Milestone 0.14: crystal trees and floating nature islands expand the bioluminesc
 - A lightweight bioluminescent flora patch adds softly swaying alien plants, luminous petals and subtle pulsing glow lights to every dimension.
 - Crystal-tree groves add luminous prism crowns and softly swaying branches.
 - Three floating nature islands per dimension carry glowing crystals and alien vegetation; islands gently drift and rotate.
+- Ancient civilization sites appear in each dimension: a First Archive, a Lost Temple and a sealed underground vault hatch.
+- Approaching each ancient site reveals its story signal and brightens its central energy core; the vault is a visual discovery entrance, not yet a walkable cave.
 - Approach an undiscovered creature and press E / ENTER to establish a friendly lifeform link; each creature can be linked once per dimension.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
@@ -35,7 +37,7 @@ Milestone 0.14: crystal trees and floating nature islands expand the bioluminesc
 3. Press F6/F5 to run the prototype.
 
 ## Next milestones
-1. Add persistent discovery progress, branching missions and deeper world interactions.
+1. Turn the sealed vault into a traversable underground world and add persistent discovery progress.
 2. Add terrain LOD, save/load and performance profiling.
 3. Configure Android APK and desktop exports after testing on target devices.
 
