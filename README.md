@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.5: procedural-world prototype with portal travel, a signal-recovery objective, responsive touch controls and swipe camera.
+Milestone 0.6: procedural-world prototype with portal travel, signal recovery, responsive touch controls, swipe camera and a hovering guardian drone.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -22,7 +22,7 @@ Milestone 0.5: procedural-world prototype with portal travel, a signal-recovery 
 3. Press F6/F5 to run the prototype.
 
 ## Next milestones
-1. Add mission progression, enemy AI and cinematic story sequences.
+1. Add mission progression, cinematic intro/outro sequences and deeper world interactions.
 3. Add terrain LOD, world landmarks, save/load and performance profiling.
 4. Configure Android APK and desktop exports after testing on target devices.
 
