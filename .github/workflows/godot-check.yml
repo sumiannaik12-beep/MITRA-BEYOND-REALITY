@@ -32,6 +32,8 @@ jobs:
       - name: Prepare Godot export templates and Android tools
         shell: bash
         run: |
+          apt-get update
+          apt-get install -y curl unzip
           mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
           if [ ! -f "$TEMPLATE_DIR/android_debug.apk" ]; then
