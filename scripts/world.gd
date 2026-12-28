@@ -12,6 +12,7 @@ const CLIMATE_SCRIPT = preload("res://scripts/climate_director.gd")
 const WILDLIFE_SCRIPT = preload("res://scripts/alien_wildlife.gd")
 const FLORA_SCRIPT = preload("res://scripts/alien_flora.gd")
 const NATURE_SCRIPT = preload("res://scripts/alien_nature.gd")
+const CIVILIZATION_SCRIPT = preload("res://scripts/ancient_civilization.gd")
 
 var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
@@ -28,6 +29,7 @@ var climate_director: Node3D
 var wildlife: Node3D
 var alien_flora: Node3D
 var alien_nature: Node3D
+var ancient_civilization: Node3D
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
 
@@ -58,6 +60,7 @@ func _ready() -> void:
     _spawn_wildlife()
     _spawn_alien_flora()
     _spawn_alien_nature()
+    _spawn_ancient_civilization()
     story_director.call_deferred("play_intro")
 
 func _process(delta: float) -> void:
@@ -205,6 +208,7 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _spawn_wildlife()
     _spawn_alien_flora()
     _spawn_alien_nature()
+    _spawn_ancient_civilization()
     if is_instance_valid(story_director):
         story_director.dimension_changed(dimension_index)
 
@@ -313,3 +317,13 @@ func _spawn_alien_nature() -> void:
     alien_nature.name = "CrystalForestAndFloatingIslands"
     add_child(alien_nature)
     alien_nature.setup(player)
+
+
+func _spawn_ancient_civilization() -> void:
+    if is_instance_valid(ancient_civilization):
+        ancient_civilization.queue_free()
+    ancient_civilization = Node3D.new()
+    ancient_civilization.set_script(CIVILIZATION_SCRIPT)
+    ancient_civilization.name = "AncientAlienCivilization"
+    add_child(ancient_civilization)
+    ancient_civilization.setup(player)
