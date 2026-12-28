@@ -1,17 +1,19 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.2: procedural-world prototype with a first dimensional gate and mobile touch controls.
+Milestone 0.4: procedural-world prototype with portal travel and a first signal-recovery objective.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
 - Third-person player controller with keyboard movement and jump.
 - On-screen touch D-pad and jump button for Android touchscreens.
 - Animated glowing dimensional gate landmark, cinematic sky and lighting.
+- Press E / ENTER near the gate to travel to a newly seeded dimension.
+- First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
 
 ## Controls
 - Desktop: W/A/S/D or arrow keys to move; Space to jump.
-- Touchscreen: on-screen directional buttons and JUMP.
+- Touchscreen: on-screen directional buttons, JUMP and ENTER near the gate.
 
 ## Run
 1. Install Godot 4.3 or newer.
@@ -20,7 +22,7 @@ Milestone 0.2: procedural-world prototype with a first dimensional gate and mobi
 
 ## Next milestones
 1. Add camera swipe controls and responsive touch layout.
-2. Add portal interaction, dimension transition and first story mission.
+2. Add camera swipe controls, responsive touch layout and mission progression.
 3. Add terrain LOD, world landmarks, save/load and performance profiling.
 4. Configure Android APK and desktop exports after testing on target devices.
 
