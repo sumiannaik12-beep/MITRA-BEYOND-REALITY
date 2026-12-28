@@ -10,6 +10,7 @@ var touch_back := false
 var touch_jump := false
 var touch_interact := false
 var portal_hint: Label
+var mission_label: Label
 
 func _ready() -> void:
     _create_character()
@@ -74,6 +75,12 @@ func _create_touch_hud() -> void:
     portal_hint.add_theme_color_override("font_color", Color(0.5, 0.95, 1.0))
     portal_hint.visible = false
     hud.add_child(portal_hint)
+    mission_label = Label.new()
+    mission_label.text = "MISSION 01  //  FIND THE DIMENSIONAL GATE"
+    mission_label.position = Vector2(28, 94)
+    mission_label.add_theme_font_size_override("font_size", 18)
+    mission_label.add_theme_color_override("font_color", Color(0.75, 1.0, 0.86))
+    hud.add_child(mission_label)
 
 func _add_hold_button(parent: Control, caption: String, pos: Vector2, action: String, button_size: Vector2 = Vector2(66, 66)) -> void:
     var button := Button.new()
@@ -98,6 +105,7 @@ func _set_touch_action(action: String, pressed: bool) -> void:
 
 func _physics_process(delta: float) -> void:
     _check_portal_interaction()
+    _check_signal_beacon()
     if not is_on_floor():
         velocity.y -= gravity * delta
     if (touch_jump or Input.is_key_pressed(KEY_SPACE)) and is_on_floor():
@@ -137,3 +145,24 @@ func _check_portal_interaction() -> void:
     if near_gate and (touch_interact or Input.is_key_pressed(KEY_E)):
         touch_interact = false
         world.enter_dimension(self)
+
+
+func set_mission_text(message: String) -> void:
+    if mission_label != null:
+        mission_label.text = message
+
+
+func _check_signal_beacon() -> void:
+    var world := get_parent()
+    if not is_instance_valid(world):
+        return
+    var target = world.get_node_or_null("SignalBeacon")
+    if target == null:
+        return
+    var distance := global_position.distance_to(target.global_position)
+    if distance < 5.0:
+        world.collect_signal_beacon()
+    elif distance < 24.0:
+        set_mission_text("MISSION 01  //  SIGNAL BEACON NEARBY")
+    else:
+        set_mission_text("MISSION 01  //  FOLLOW THE GREEN SIGNAL")
