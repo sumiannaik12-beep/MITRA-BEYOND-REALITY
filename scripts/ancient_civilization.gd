@@ -4,6 +4,10 @@ var player_ref: Node3D
 var sites: Array[Node3D] = []
 var discovered: Array[bool] = [false, false, false]
 var elapsed := 0.0
+var vault_room: Node3D
+var inside_vault := false
+var vault_site: Node3D
+var vault_entry_cooldown := 0.0
 
 const OFFSETS := [
     Vector3(-24, 0, 42),
@@ -24,9 +28,12 @@ const MESSAGES := [
 func setup(target: Node3D) -> void:
     player_ref = target
     _spawn_sites()
+    _build_underground_vault()
 
 func _process(delta: float) -> void:
     elapsed += delta
+    vault_entry_cooldown = maxf(0.0, vault_entry_cooldown - delta)
+    _check_vault_transition()
     for i in range(sites.size()):
         var site := sites[i]
         if not is_instance_valid(site):
@@ -170,3 +177,119 @@ func _mat(base: Color, emission: Color) -> StandardMaterial3D:
     material.metallic = 0.28
     material.roughness = 0.36
     return material
+
+
+func _build_underground_vault() -> void:
+    if sites.size() < 3:
+        return
+    vault_site = sites[2]
+    vault_room = Node3D.new()
+    vault_room.name = "UndergroundVaultInterior"
+    vault_room.position = Vector3(vault_site.position.x, -25.0, vault_site.position.z)
+    add_child(vault_room)
+
+    var floor_piece := MeshInstance3D.new()
+    var floor_mesh := BoxMesh.new()
+    floor_mesh.size = Vector3(34, 1.0, 34)
+    floor_piece.mesh = floor_mesh
+    floor_piece.position.y = -0.5
+    floor_piece.material_override = _mat(Color(0.025, 0.055, 0.095), Color(0.008, 0.06, 0.14))
+    vault_room.add_child(floor_piece)
+    _add_cave_collision(vault_room, Vector3(0, -0.5, 0), Vector3(34, 1.0, 34))
+
+    for i in range(4):
+        var wall := MeshInstance3D.new()
+        var wall_mesh := BoxMesh.new()
+        wall_mesh.size = Vector3(34, 12, 1.0) if i < 2 else Vector3(1.0, 12, 34)
+        wall.mesh = wall_mesh
+        match i:
+            0: wall.position = Vector3(0, 5.5, -17)
+            1: wall.position = Vector3(0, 5.5, 17)
+            2: wall.position = Vector3(-17, 5.5, 0)
+            3: wall.position = Vector3(17, 5.5, 0)
+        wall.material_override = _mat(Color(0.035, 0.09, 0.15), Color(0.01, 0.08, 0.18))
+        vault_room.add_child(wall)
+        _add_cave_collision(vault_room, wall.position, wall_mesh.size)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(34, 1.0, 34)
+    roof.mesh = roof_mesh
+    roof.position.y = 11.5
+    roof.material_override = _mat(Color(0.025, 0.06, 0.11), Color(0.005, 0.035, 0.08))
+    vault_room.add_child(roof)
+
+    for i in range(8):
+        var angle := TAU * float(i) / 8.0
+        var crystal := MeshInstance3D.new()
+        var crystal_mesh := PrismMesh.new()
+        crystal_mesh.size = Vector3(1.4, 4.5 + float(i % 3), 1.4)
+        crystal.mesh = crystal_mesh
+        crystal.position = Vector3(cos(angle) * 10.5, 1.8, sin(angle) * 10.5)
+        crystal.rotation = Vector3(0.12, angle, 0.08)
+        crystal.material_override = _mat(Color(0.08, 0.48, 0.72), Color(0.025, 0.42, 0.85))
+        vault_room.add_child(crystal)
+        var glow := OmniLight3D.new()
+        glow.position = crystal.position
+        glow.light_color = Color(0.08, 0.55, 1.0)
+        glow.light_energy = 1.1
+        glow.omni_range = 8.0
+        vault_room.add_child(glow)
+
+    var central := MeshInstance3D.new()
+    var central_mesh := PrismMesh.new()
+    central_mesh.size = Vector3(2.8, 5.5, 2.8)
+    central.mesh = central_mesh
+    central.name = "VaultHeart"
+    central.position.y = 2.8
+    central.material_override = _mat(Color(0.12, 0.72, 1.0), Color(0.05, 0.6, 1.0))
+    vault_room.add_child(central)
+
+    var exit_ring := MeshInstance3D.new()
+    var exit_mesh := TorusMesh.new()
+    exit_mesh.inner_radius = 1.35
+    exit_mesh.outer_radius = 1.65
+    exit_ring.mesh = exit_mesh
+    exit_ring.name = "VaultExit"
+    exit_ring.position = Vector3(0, 2.0, 12.5)
+    exit_ring.rotation_degrees.x = 90
+    exit_ring.material_override = _mat(Color(0.12, 0.72, 1.0), Color(0.04, 0.5, 1.0))
+    vault_room.add_child(exit_ring)
+
+func _add_cave_collision(parent: Node3D, pos: Vector3, dimensions: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.position = pos
+    var shape_node := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    shape_node.shape = shape
+    body.add_child(shape_node)
+    parent.add_child(body)
+
+func _check_vault_transition() -> void:
+    if not is_instance_valid(player_ref) or vault_entry_cooldown > 0.0:
+        return
+    var touch_pressed := false
+    if "touch_interact" in player_ref:
+        touch_pressed = bool(player_ref.touch_interact)
+    var pressed := touch_pressed or Input.is_key_pressed(KEY_E)
+    if not pressed:
+        return
+    if not inside_vault and player_ref.global_position.distance_to(vault_site.global_position) < 7.0:
+        inside_vault = true
+        vault_entry_cooldown = 1.0
+        player_ref.global_position = vault_room.global_position + Vector3(0, 1.2, 8)
+        if player_ref.has_method("set_mission_text"):
+            player_ref.set_mission_text("UNDERWORLD ENTERED — EXPLORE THE ANCIENT VAULT")
+        if "touch_interact" in player_ref:
+            player_ref.touch_interact = false
+    elif inside_vault:
+        var exit_pos := vault_room.to_global(Vector3(0, 2.0, 12.5))
+        if player_ref.global_position.distance_to(exit_pos) < 5.0:
+            inside_vault = false
+            vault_entry_cooldown = 1.0
+            player_ref.global_position = vault_site.global_position + Vector3(0, 1.5, 8)
+            if player_ref.has_method("set_mission_text"):
+                player_ref.set_mission_text("SURFACE REACHED — THE VAULT REMAINS BEHIND YOU")
+            if "touch_interact" in player_ref:
+                player_ref.touch_interact = false
