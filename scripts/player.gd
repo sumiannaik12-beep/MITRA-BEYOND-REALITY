@@ -60,6 +60,11 @@ func _input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
         camera_pivot.rotate_y(-event.relative.x * camera_sensitivity)
         camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - event.relative.y * camera_sensitivity, deg_to_rad(-65), deg_to_rad(25))
+    elif event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_F5:
+            _request_save()
+        elif event.keycode == KEY_F9:
+            _request_load()
 
 func _create_touch_hud() -> void:
     var layer := CanvasLayer.new()
@@ -81,6 +86,8 @@ func _create_touch_hud() -> void:
     _add_hold_button(hud, "▼", Vector2(0.13, 0.90), "back")
     _add_hold_button(hud, "JUMP", Vector2(0.81, 0.80), "jump", Vector2(92, 62))
     _add_hold_button(hud, "ENTER", Vector2(0.81, 0.68), "interact", Vector2(92, 54))
+    _add_action_button(hud, "SAVE", Vector2(0.81, 0.08), _request_save)
+    _add_action_button(hud, "LOAD", Vector2(0.81, 0.15), _request_load)
     portal_hint = Label.new()
     portal_hint.text = "GATE DETECTED — PRESS E / ENTER"
     portal_hint.position = Vector2(28, 64)
@@ -112,6 +119,36 @@ func _add_hold_button(parent: Control, caption: String, pos: Vector2, action: St
     parent.add_child(button)
     button.button_down.connect(_set_touch_action.bind(action, true))
     button.button_up.connect(_set_touch_action.bind(action, false))
+
+func _add_action_button(parent: Control, caption: String, pos: Vector2, callback: Callable) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.anchor_left = pos.x
+    button.anchor_top = pos.y
+    button.anchor_right = pos.x
+    button.anchor_bottom = pos.y
+    button.offset_left = 0
+    button.offset_top = 0
+    button.offset_right = 92
+    button.offset_bottom = 38
+    button.add_theme_font_size_override("font_size", 16)
+    button.modulate = Color(0.55, 0.9, 1.0, 0.82)
+    button.focus_mode = Control.FOCUS_NONE
+    parent.add_child(button)
+    button.pressed.connect(callback)
+
+
+func _request_save() -> void:
+    var world := get_parent()
+    if is_instance_valid(world) and world.has_method("save_game"):
+        world.save_game()
+
+
+func _request_load() -> void:
+    var world := get_parent()
+    if is_instance_valid(world) and world.has_method("load_game"):
+        world.load_game()
+
 
 func _set_touch_action(action: String, pressed: bool) -> void:
     match action:
