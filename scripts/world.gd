@@ -9,6 +9,7 @@ var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
 var player: CharacterBody3D
 var chunk_root: Node3D
+var portal: Node3D
 
 func _ready() -> void:
     noise.seed = 73129
@@ -18,15 +19,18 @@ func _ready() -> void:
     chunk_root.name = "ProceduralWorld"
     add_child(chunk_root)
     _make_lighting()
+    _make_first_portal()
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
     player.name = "Player"
     add_child(player)
-    player.position = Vector3(0, 8, 0)
+    player.position = Vector3(0, 8, 8)
     _refresh_chunks()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
     _refresh_chunks()
+    if is_instance_valid(portal):
+        portal.rotate_y(delta * 0.18)
 
 func _make_lighting() -> void:
     var sun := DirectionalLight3D.new()
@@ -46,6 +50,42 @@ func _make_lighting() -> void:
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     world_env.environment = env
     add_child(world_env)
+
+func _make_first_portal() -> void:
+    portal = Node3D.new()
+    portal.name = "FirstDimensionalGate"
+    portal.position = Vector3(0, 3.2, -15)
+    add_child(portal)
+    var ring_mesh := TorusMesh.new()
+    ring_mesh.inner_radius = 1.65
+    ring_mesh.outer_radius = 2.05
+    var ring := MeshInstance3D.new()
+    ring.mesh = ring_mesh
+    ring.rotation_degrees.x = 90
+    var glow := StandardMaterial3D.new()
+    glow.albedo_color = Color(0.05, 0.55, 1.0)
+    glow.emission_enabled = true
+    glow.emission = Color(0.02, 0.45, 1.0)
+    glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    ring.material_override = glow
+    portal.add_child(ring)
+    var core := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 1.62
+    sphere.height = 3.24
+    core.mesh = sphere
+    var core_mat := StandardMaterial3D.new()
+    core_mat.albedo_color = Color(0.025, 0.08, 0.22, 0.72)
+    core_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    core_mat.emission_enabled = true
+    core_mat.emission = Color(0.01, 0.08, 0.22)
+    core.material_override = core_mat
+    portal.add_child(core)
+    var light := OmniLight3D.new()
+    light.light_color = Color(0.05, 0.45, 1.0)
+    light.light_energy = 3.0
+    light.omni_range = 13.0
+    portal.add_child(light)
 
 func _refresh_chunks() -> void:
     if player == null:
