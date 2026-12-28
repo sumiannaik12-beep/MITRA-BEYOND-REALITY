@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.7: cinematic story transmissions layered onto the procedural-world prototype, with portal travel, signal recovery, responsive touch controls, swipe camera and a hovering guardian drone.
+Milestone 0.8: a more lively procedural-world prototype with floating islands, slowly drifting sky platforms and rotating luminous sky anchors, plus cinematic story transmissions.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -10,6 +10,8 @@ Milestone 0.7: cinematic story transmissions layered onto the procedural-world p
 - Press E / ENTER near the gate to travel to a newly seeded dimension.
 - Story intro and mission briefing appear when a new game starts.
 - Story transmissions react to beacon recovery and travel into a new dimension.
+- Floating islands drift gently above the terrain in every dimension.
+- Luminous sky anchors rotate as distant landmarks.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
 
