@@ -5,6 +5,7 @@ const CHUNK_RES := 24
 const VIEW_RADIUS := 2
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const GUARDIAN_SCRIPT = preload("res://scripts/guardian_drone.gd")
+const STORY_SCRIPT = preload("res://scripts/story_director.gd")
 
 var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
@@ -14,6 +15,7 @@ var portal: Node3D
 var dimension_index := 0
 var beacon: Node3D
 var guardian: Node3D
+var story_director: CanvasLayer
 
 func _ready() -> void:
     noise.seed = 73129
@@ -23,6 +25,10 @@ func _ready() -> void:
     chunk_root.name = "ProceduralWorld"
     add_child(chunk_root)
     _make_lighting()
+    story_director = CanvasLayer.new()
+    story_director.set_script(STORY_SCRIPT)
+    story_director.name = "StoryDirector"
+    add_child(story_director)
     _make_first_portal()
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
@@ -32,6 +38,7 @@ func _ready() -> void:
     _refresh_chunks()
     _make_signal_beacon()
     _spawn_guardian()
+    story_director.call_deferred("play_intro")
 
 func _process(delta: float) -> void:
     _refresh_chunks()
@@ -170,6 +177,8 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _refresh_chunks()
     _make_signal_beacon()
     _spawn_guardian()
+    if is_instance_valid(story_director):
+        story_director.dimension_changed(dimension_index)
 
 
 func _spawn_guardian() -> void:
@@ -214,3 +223,5 @@ func collect_signal_beacon() -> void:
     beacon = null
     if player.has_method("set_mission_text"):
         player.set_mission_text("MISSION COMPLETE — SIGNAL RECOVERED")
+    if is_instance_valid(story_director):
+        story_director.beacon_recovered()
