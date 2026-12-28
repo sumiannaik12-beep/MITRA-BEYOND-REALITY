@@ -53,6 +53,12 @@ func _create_touch_hud() -> void:
     hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     hud.mouse_filter = Control.MOUSE_FILTER_PASS
     layer.add_child(hud)
+    var title := Label.new()
+    title.text = "MITRA // BEYOND REALITY     •     EXPLORE THE FIRST DIMENSIONAL GATE"
+    title.position = Vector2(28, 22)
+    title.add_theme_font_size_override("font_size", 22)
+    title.add_theme_color_override("font_color", Color(0.45, 0.88, 1.0))
+    hud.add_child(title)
     _add_hold_button(hud, "◀", Vector2(34, 548), "left")
     _add_hold_button(hud, "▶", Vector2(174, 548), "right")
     _add_hold_button(hud, "▲", Vector2(104, 478), "forward")
