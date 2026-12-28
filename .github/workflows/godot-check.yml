@@ -49,6 +49,12 @@ jobs:
           set -o pipefail
           if [ "$sdkmanager_status" -ne 0 ]; then exit "$sdkmanager_status"; fi
           /usr/lib/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/usr/lib/android-sdk "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "=== Godot export templates ==="
+          find ~/.local/share/godot/export_templates /root/.local/share/godot/export_templates -maxdepth 2 -type f 2>/dev/null | head -80 || true
+          echo "=== Godot config ==="
+          cat ~/.config/godot/editor_settings-4.3.tres
+          echo "=== Android SDK components ==="
+          ls -la /usr/lib/android-sdk/build-tools /usr/lib/android-sdk/platforms
           mkdir -p build/android
 
       - name: Diagnose Android SDK paths
