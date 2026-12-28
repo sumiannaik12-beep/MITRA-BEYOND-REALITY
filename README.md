@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.9: secret discovery sites now add ancient relics, mysterious observatories and lost star-map clues to each dimension.
+Milestone 0.10: a dynamic day/night cycle, changing sky colours, a moving sun and periodic rain bring the world to life.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -14,6 +14,8 @@ Milestone 0.9: secret discovery sites now add ancient relics, mysterious observa
 - Luminous sky anchors rotate as distant landmarks.
 - Three ancient discovery sites appear in every dimension; approach them to recover clues and reveal story fragments.
 - Discovery progress is tracked during the current dimension session.
+- A looping day/night cycle shifts the sky, sunlight direction, colour and ambient brightness.
+- Periodic rain uses lightweight GPU particles and follows the player during exploration.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
 
