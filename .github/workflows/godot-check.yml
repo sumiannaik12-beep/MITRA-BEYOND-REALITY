@@ -1,13 +1,15 @@
-name: Godot project check
+name: Godot project check and Android APK
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   validate:
+    name: Validate Godot project
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.3
@@ -15,3 +17,42 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate project import and scripts
         run: godot --headless --editor --path . --quit
+
+  android-apk:
+    name: Build Android ARM64 debug APK
+    runs-on: ubuntu-22.04
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Prepare Godot export templates and Android tools
+        shell: bash
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/4.3.stable
+          fi
+          if [ -d /root/.config/godot ]; then
+            cp -a /root/.config/godot ~/.config/godot
+          fi
+          mkdir -p ~/.config/godot
+          printf '\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\n' >> ~/.config/godot/editor_settings-4.3.tres
+          mkdir -p build/android
+
+      - name: Import project and build debug APK
+        shell: bash
+        run: |
+          godot --headless --editor --path . --quit
+          godot --headless --path . --verbose --export-debug "Android" build/android/MITRA-BEYOND-REALITY.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MITRA-BEYOND-REALITY-Android-APK
+          path: build/android/MITRA-BEYOND-REALITY.apk
+          if-no-files-found: error
+          retention-days: 14
