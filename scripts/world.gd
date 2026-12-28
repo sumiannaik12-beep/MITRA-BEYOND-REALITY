@@ -6,6 +6,7 @@ const VIEW_RADIUS := 2
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const GUARDIAN_SCRIPT = preload("res://scripts/guardian_drone.gd")
 const STORY_SCRIPT = preload("res://scripts/story_director.gd")
+const WORLD_EVENTS_SCRIPT = preload("res://scripts/world_events.gd")
 
 var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
@@ -16,6 +17,7 @@ var dimension_index := 0
 var beacon: Node3D
 var guardian: Node3D
 var story_director: CanvasLayer
+var world_events: Node3D
 
 func _ready() -> void:
     noise.seed = 73129
@@ -38,6 +40,7 @@ func _ready() -> void:
     _refresh_chunks()
     _make_signal_beacon()
     _spawn_guardian()
+    _spawn_world_events()
     story_director.call_deferred("play_intro")
 
 func _process(delta: float) -> void:
@@ -177,6 +180,7 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _refresh_chunks()
     _make_signal_beacon()
     _spawn_guardian()
+    _spawn_world_events()
     if is_instance_valid(story_director):
         story_director.dimension_changed(dimension_index)
 
@@ -225,3 +229,13 @@ func collect_signal_beacon() -> void:
         player.set_mission_text("MISSION COMPLETE — SIGNAL RECOVERED")
     if is_instance_valid(story_director):
         story_director.beacon_recovered()
+
+
+func _spawn_world_events() -> void:
+    if is_instance_valid(world_events):
+        world_events.queue_free()
+    world_events = Node3D.new()
+    world_events.set_script(WORLD_EVENTS_SCRIPT)
+    world_events.name = "LivingWorldEvents"
+    add_child(world_events)
+    world_events.setup(player)
