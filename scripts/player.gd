@@ -125,6 +125,7 @@ func _set_touch_action(action: String, pressed: bool) -> void:
 func _physics_process(delta: float) -> void:
     _check_portal_interaction()
     _check_signal_beacon()
+    _check_wildlife_interaction()
     if not is_on_floor():
         velocity.y -= gravity * delta
     if (touch_jump or Input.is_key_pressed(KEY_SPACE)) and is_on_floor():
@@ -185,3 +186,15 @@ func _check_signal_beacon() -> void:
         set_mission_text("MISSION 01  //  SIGNAL BEACON NEARBY")
     else:
         set_mission_text("MISSION 01  //  FOLLOW THE GREEN SIGNAL")
+
+
+func _check_wildlife_interaction() -> void:
+    if not (touch_interact or Input.is_key_pressed(KEY_E)):
+        return
+    var world := get_parent()
+    if not is_instance_valid(world):
+        return
+    var ecosystem = world.get_node_or_null("AlienWildlifeEcosystem")
+    if ecosystem != null and ecosystem.has_method("try_interact"):
+        if ecosystem.try_interact(self):
+            touch_interact = false
