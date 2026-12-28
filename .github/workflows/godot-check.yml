@@ -43,6 +43,20 @@ jobs:
           printf '\nexport/android/android_sdk_path = "/usr/lib/android-sdk"\nexport/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"\n' >> ~/.config/godot/editor_settings-4.3.tres
           mkdir -p build/android
 
+      - name: Diagnose Android SDK paths
+        shell: bash
+        run: |
+          echo "HOME=$HOME ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          java -version || true
+          for d in /usr/lib/android-sdk /opt/android-sdk /root/Android/Sdk /android-sdk "$ANDROID_HOME" "$ANDROID_SDK_ROOT"; do
+            if [ -n "$d" ] && [ -d "$d" ]; then
+              echo "FOUND SDK: $d"
+              find "$d" -maxdepth 3 -type d | sort | head -100
+            fi
+          done
+          find /root /usr /opt -name debug.keystore -o -name sdkmanager 2>/dev/null | head -50 || true
+          cat ~/.config/godot/editor_settings-4.3.tres || true
+
       - name: Import project and build debug APK
         shell: bash
         run: |
