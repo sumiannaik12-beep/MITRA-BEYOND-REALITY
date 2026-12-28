@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.10: a dynamic day/night cycle, changing sky colours, a moving sun and periodic rain bring the world to life.
+Milestone 0.11: a friendly alien ecosystem joins the dynamic day/night and weather systems.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -16,6 +16,7 @@ Milestone 0.10: a dynamic day/night cycle, changing sky colours, a moving sun an
 - Discovery progress is tracked during the current dimension session.
 - A looping day/night cycle shifts the sky, sunlight direction, colour and ambient brightness.
 - Periodic rain uses lightweight GPU particles and follows the player during exploration.
+- Six glowing alien creatures roam or hover around each dimension; they gently react when the player approaches.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
 
@@ -31,7 +32,7 @@ Milestone 0.10: a dynamic day/night cycle, changing sky colours, a moving sun an
 
 ## Next milestones
 1. Add persistent discovery progress, branching missions and deeper world interactions.
-3. Add terrain LOD, world landmarks, save/load and performance profiling.
-4. Configure Android APK and desktop exports after testing on target devices.
+2. Add terrain LOD, save/load and performance profiling.
+3. Configure Android APK and desktop exports after testing on target devices.
 
 This is an early prototype, not a finished game. The world is streamed in finite chunks around the player; it is not literally infinite yet. Android and PC exports still need to be configured and tested.
