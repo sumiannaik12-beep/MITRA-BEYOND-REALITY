@@ -8,6 +8,7 @@ const GUARDIAN_SCRIPT = preload("res://scripts/guardian_drone.gd")
 const STORY_SCRIPT = preload("res://scripts/story_director.gd")
 const WORLD_EVENTS_SCRIPT = preload("res://scripts/world_events.gd")
 const DISCOVERY_SCRIPT = preload("res://scripts/discoveries.gd")
+const CLIMATE_SCRIPT = preload("res://scripts/climate_director.gd")
 
 var noise := FastNoiseLite.new()
 var chunks: Dictionary = {}
@@ -20,6 +21,9 @@ var guardian: Node3D
 var story_director: CanvasLayer
 var world_events: Node3D
 var discoveries: Node3D
+var climate_director: Node3D
+var world_environment: WorldEnvironment
+var sun_light: DirectionalLight3D
 
 func _ready() -> void:
     noise.seed = 73129
@@ -44,6 +48,7 @@ func _ready() -> void:
     _spawn_guardian()
     _spawn_world_events()
     _spawn_discoveries()
+    _spawn_climate()
     story_director.call_deferred("play_intro")
 
 func _process(delta: float) -> void:
@@ -54,11 +59,13 @@ func _process(delta: float) -> void:
         beacon.rotate_y(delta * 0.55)
 
 func _make_lighting() -> void:
-    var sun := DirectionalLight3D.new()
+    sun_light = DirectionalLight3D.new()
+    var sun := sun_light
     sun.rotation_degrees = Vector3(-48, -32, 0)
     sun.light_energy = 1.25
     add_child(sun)
-    var world_env := WorldEnvironment.new()
+    world_environment = WorldEnvironment.new()
+    var world_env := world_environment
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
@@ -185,6 +192,7 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _spawn_guardian()
     _spawn_world_events()
     _spawn_discoveries()
+    _spawn_climate()
     if is_instance_valid(story_director):
         story_director.dimension_changed(dimension_index)
 
@@ -253,3 +261,13 @@ func _spawn_discoveries() -> void:
     discoveries.name = "AncientDiscoveries"
     add_child(discoveries)
     discoveries.setup(player)
+
+
+func _spawn_climate() -> void:
+    if is_instance_valid(climate_director):
+        climate_director.queue_free()
+    climate_director = Node3D.new()
+    climate_director.set_script(CLIMATE_SCRIPT)
+    climate_director.name = "ClimateDirector"
+    add_child(climate_director)
+    climate_director.setup(player, world_environment, sun_light)
