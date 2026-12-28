@@ -190,15 +190,21 @@ func _create_chunk(coord: Vector2i) -> Node3D:
 func enter_dimension(player_ref: CharacterBody3D) -> void:
     dimension_index += 1
     noise.seed = 73129 + dimension_index * 9187
+    _rebuild_dimension_world(Vector3(0, 9, 160.0 * dimension_index))
+    if is_instance_valid(story_director):
+        story_director.dimension_changed(dimension_index)
+
+
+func _rebuild_dimension_world(spawn_position: Vector3) -> void:
     for key in chunks.keys():
         chunks[key].queue_free()
     chunks.clear()
-    player_ref.global_position = Vector3(0, 9, 160.0 * dimension_index)
+    player.global_position = spawn_position
     if is_instance_valid(portal):
         portal.queue_free()
     portal = null
     _make_first_portal()
-    portal.position = Vector3(0, 3.2, player_ref.global_position.z - 23.0)
+    portal.position = Vector3(0, 3.2, player.global_position.z - 23.0)
     _refresh_chunks()
     _make_signal_beacon()
     _spawn_guardian()
@@ -209,8 +215,48 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _spawn_alien_flora()
     _spawn_alien_nature()
     _spawn_ancient_civilization()
-    if is_instance_valid(story_director):
-        story_director.dimension_changed(dimension_index)
+
+
+func save_game() -> void:
+    if not is_instance_valid(player):
+        return
+    var save_data := {
+        "version": 1,
+        "dimension_index": dimension_index,
+        "player_position": [player.global_position.x, player.global_position.y, player.global_position.z]
+    }
+    var file := FileAccess.open("user://mitra_save.json", FileAccess.WRITE)
+    if file == null:
+        player.set_mission_text("SAVE FAILED — STORAGE UNAVAILABLE")
+        return
+    file.store_string(JSON.stringify(save_data))
+    file.close()
+    player.set_mission_text("GAME SAVED — YOUR JOURNEY IS SAFE")
+
+
+func load_game() -> void:
+    if not is_instance_valid(player) or not FileAccess.file_exists("user://mitra_save.json"):
+        if is_instance_valid(player):
+            player.set_mission_text("NO SAVE FOUND — SAVE YOUR JOURNEY FIRST")
+        return
+    var file := FileAccess.open("user://mitra_save.json", FileAccess.READ)
+    if file == null:
+        player.set_mission_text("LOAD FAILED — SAVE COULD NOT BE OPENED")
+        return
+    var parsed = JSON.parse_string(file.get_as_text())
+    file.close()
+    if typeof(parsed) != TYPE_DICTIONARY or not parsed.has("dimension_index") or not parsed.has("player_position"):
+        player.set_mission_text("LOAD FAILED — SAVE FILE IS INVALID")
+        return
+    var saved_position = parsed["player_position"]
+    if typeof(saved_position) != TYPE_ARRAY or saved_position.size() != 3:
+        player.set_mission_text("LOAD FAILED — POSITION DATA IS INVALID")
+        return
+    dimension_index = maxi(0, int(parsed["dimension_index"]))
+    noise.seed = 73129 + dimension_index * 9187
+    var destination := Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
+    _rebuild_dimension_world(destination)
+    player.set_mission_text("SAVE LOADED — WELCOME BACK TO DIMENSION %02d" % dimension_index)
 
 
 func _spawn_guardian() -> void:
