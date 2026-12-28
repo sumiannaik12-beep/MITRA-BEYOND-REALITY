@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.13: bioluminescent alien flora now adds a glowing forest layer to each dimension.
+Milestone 0.14: crystal trees and floating nature islands expand the bioluminescent environment.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -18,6 +18,8 @@ Milestone 0.13: bioluminescent alien flora now adds a glowing forest layer to ea
 - Periodic rain uses lightweight GPU particles and follows the player during exploration.
 - Six glowing alien creatures roam or hover around each dimension; they gently react when the player approaches.
 - A lightweight bioluminescent flora patch adds softly swaying alien plants, luminous petals and subtle pulsing glow lights to every dimension.
+- Crystal-tree groves add luminous prism crowns and softly swaying branches.
+- Three floating nature islands per dimension carry glowing crystals and alien vegetation; islands gently drift and rotate.
 - Approach an undiscovered creature and press E / ENTER to establish a friendly lifeform link; each creature can be linked once per dimension.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
