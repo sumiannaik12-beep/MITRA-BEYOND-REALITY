@@ -4,6 +4,7 @@ var player_ref: Node3D
 var elapsed := 0.0
 var creatures: Array[Node3D] = []
 var home_positions: Array[Vector3] = []
+var discovered: Array[bool] = []
 
 func setup(target: Node3D) -> void:
     player_ref = target
@@ -48,6 +49,7 @@ func _spawn_ecosystem() -> void:
         _build_creature(creature, i, flying)
         creatures.append(creature)
         home_positions.append(creature.global_position)
+        discovered.append(false)
 
 func _build_creature(root: Node3D, variant: int, flying: bool) -> void:
     var palette := [
@@ -101,3 +103,29 @@ func _make_material(glow: Color) -> StandardMaterial3D:
     material.emission = glow
     material.roughness = 0.38
     return material
+
+
+func try_interact(target: Node3D) -> bool:
+    if not is_instance_valid(target):
+        return false
+    var nearest_index := -1
+    var nearest_distance := 4.5
+    for i in range(creatures.size()):
+        if discovered[i] or not is_instance_valid(creatures[i]):
+            continue
+        var distance := target.global_position.distance_to(creatures[i].global_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_index = i
+    if nearest_index == -1:
+        return false
+    discovered[nearest_index] = true
+    var creature := creatures[nearest_index]
+    creature.scale = Vector3.ONE * 1.35
+    var light := creature.get_node_or_null("OmniLight3D") as OmniLight3D
+    if is_instance_valid(light):
+        light.light_energy = 2.0
+        light.omni_range = 8.0
+    if target.has_method("set_mission_text"):
+        target.set_mission_text("LIFEFORM LINK ESTABLISHED — CREATURE %02d" % (nearest_index + 1))
+    return true
