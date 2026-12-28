@@ -11,6 +11,7 @@ var player: CharacterBody3D
 var chunk_root: Node3D
 var portal: Node3D
 var dimension_index := 0
+var beacon: Node3D
 
 func _ready() -> void:
     noise.seed = 73129
@@ -32,6 +33,8 @@ func _process(delta: float) -> void:
     _refresh_chunks()
     if is_instance_valid(portal):
         portal.rotate_y(delta * 0.18)
+    if is_instance_valid(beacon):
+        beacon.rotate_y(delta * 0.55)
 
 func _make_lighting() -> void:
     var sun := DirectionalLight3D.new()
@@ -161,3 +164,37 @@ func enter_dimension(player_ref: CharacterBody3D) -> void:
     _make_first_portal()
     portal.position = Vector3(0, 3.2, player_ref.global_position.z - 23.0)
     _refresh_chunks()
+
+
+func _make_signal_beacon() -> void:
+    if is_instance_valid(beacon):
+        beacon.queue_free()
+    beacon = Node3D.new()
+    beacon.name = "SignalBeacon"
+    beacon.position = Vector3(18, 2.8, player.global_position.z + 58.0)
+    add_child(beacon)
+    var orb := MeshInstance3D.new()
+    var orb_mesh := SphereMesh.new()
+    orb_mesh.radius = 0.85
+    orb_mesh.height = 1.7
+    orb.mesh = orb_mesh
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.2, 1.0, 0.72)
+    mat.emission_enabled = true
+    mat.emission = Color(0.05, 0.9, 0.55)
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    orb.material_override = mat
+    beacon.add_child(orb)
+    var beacon_light := OmniLight3D.new()
+    beacon_light.light_color = Color(0.1, 1.0, 0.65)
+    beacon_light.light_energy = 2.2
+    beacon_light.omni_range = 10.0
+    beacon.add_child(beacon_light)
+
+
+func collect_signal_beacon() -> void:
+    if is_instance_valid(beacon):
+        beacon.queue_free()
+    beacon = null
+    if player.has_method("set_mission_text"):
+        player.set_mission_text("MISSION COMPLETE — SIGNAL RECOVERED")
