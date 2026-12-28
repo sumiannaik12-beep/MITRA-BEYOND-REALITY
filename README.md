@@ -1,6 +1,6 @@
 # MITRA — BEYOND REALITY
 
-Milestone 0.11: a friendly alien ecosystem joins the dynamic day/night and weather systems.
+Milestone 0.12: friendly alien lifeforms can now form a simple link with the explorer.
 
 ## Current prototype
 - Procedurally generated terrain chunks around the player; nearby chunks stream in as the player explores.
@@ -17,6 +17,7 @@ Milestone 0.11: a friendly alien ecosystem joins the dynamic day/night and weath
 - A looping day/night cycle shifts the sky, sunlight direction, colour and ambient brightness.
 - Periodic rain uses lightweight GPU particles and follows the player during exploration.
 - Six glowing alien creatures roam or hover around each dimension; they gently react when the player approaches.
+- Approach an undiscovered creature and press E / ENTER to establish a friendly lifeform link; each creature can be linked once per dimension.
 - First mission objective: locate and collect the glowing green signal beacon.
 - Godot 4 Compatibility renderer for an Android + desktop starting point.
 
